@@ -29,8 +29,10 @@ jobs:
         env:
           IPWHO_API_KEY: ${{ secrets.IPWHO_API_KEY }}
         run: python scripts/build_jp_home.py --out site/vpngate-jp.yaml
+      - name: Configure GitHub Pages
+        uses: actions/configure-pages@v5
       - name: Upload Pages artifact
-        uses: actions/upload-pages-artifact@v3
+        uses: actions/upload-pages-artifact@v4
         with:
           path: site
   deploy:
