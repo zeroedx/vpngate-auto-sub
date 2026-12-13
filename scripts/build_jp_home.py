@@ -81,14 +81,21 @@ def residential_jp(data):
         return False, "not-jp"
     if str(conn.get("connection_type", "")).lower() != "cable/dsl":
         return False, "not-fixed-broadband"
-    if sec.get("isVpn") is True or sec.get("isTor") is True:
-        return False, "vpn-or-tor"
-    threat = str(sec.get("isThreat", "high")).lower()
-    if threat not in ("false", "none", "low", "0", ""):
-        return False, "threat-" + threat
-    names = " ".join(str(conn.get(k) or "") for k in ("isp", "org", "asn_org")).lower()
-    if not names.strip() or not any(term in names for term in ISP_ALLOW):
-        return False, "isp-not-whitelisted"
+    if not isinstance(conn.get("asn_number"), int) or conn["asn_number"] <= 0:
+        return False, "asn-missing"
+    if sec.get("isVpn") is not False or sec.get("isTor") is not False:
+        return False, "vpn-tor-unknown-or-flagged"
+    threat = str(sec.get("isThreat", "")).lower()
+    if threat != "low":
+        return False, "threat-" + (threat or "unknown")
+    isp = str(conn.get("isp") or "").lower()
+    asn_org = str(conn.get("asn_org") or "").lower()
+    if not isp or not asn_org:
+        return False, "isp-or-asn-org-missing"
+    isp_ok = any(term in isp for term in ISP_ALLOW)
+    asn_ok = any(term in asn_org for term in ISP_ALLOW)
+    if not (isp_ok and asn_ok):
+        return False, "isp-or-asn-not-whitelisted"
     return True, "residential-isp"
 
 
