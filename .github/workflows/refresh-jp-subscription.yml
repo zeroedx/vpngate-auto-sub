@@ -25,6 +25,10 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
+      - name: Validate builder and residential filter
+        run: |
+          python -m py_compile scripts/build_jp_home.py
+          python -m unittest discover -s tests -v
       - name: Build verified Japan-only subscription
         env:
           IPWHO_API_KEY: ${{ secrets.IPWHO_API_KEY }}
